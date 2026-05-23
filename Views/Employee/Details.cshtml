@@ -1,0 +1,579 @@
+﻿@model EmployeeManagement.Models.Employee
+
+@{
+    ViewData["Title"] = "Employee Details";
+}
+
+<style>
+    /* ========================
+           MODERN DARK THEME — MATCHES INDEX
+        ======================== */
+    @@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap');
+
+    :root {
+        --c-bg: #0d0f14;
+        --c-surface: #13161e;
+        --c-surface-2: #1a1e2a;
+        --c-surface-3: #1f2435;
+        --c-border: rgba(255,255,255,0.07);
+        --c-accent: #3b82f6;
+        --c-accent-glow: rgba(59,130,246,0.18);
+        --c-text-1: #f0f2f8;
+        --c-text-2: #8b92a8;
+        --c-text-3: #555e78;
+        --c-danger: #f87171;
+        --c-danger-bg: rgba(248,113,113,0.08);
+        --c-success: #06d6a0;
+        --c-success-bg: rgba(6,214,160,0.1);
+        --c-warning: #fbbf24;
+        --c-warning-bg: rgba(251,191,36,0.08);
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 18px;
+        --radius-xl: 24px;
+        --transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
+        --font-head: 'Syne', sans-serif;
+        --font-body: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        background: var(--c-bg);
+        color: var(--c-text-1);
+        font-family: var(--font-body);
+        min-height: 100vh;
+    }
+
+    /* --- PAGE CONTAINER --- */
+    .emp-detail-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 5rem;
+        animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @@keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(24px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* --- MAIN DETAIL CARD --- */
+    .detail-card {
+        background: var(--c-surface);
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        transition: var(--transition);
+    }
+
+    /* --- HEADER ROW (back + title) --- */
+    .detail-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid var(--c-border);
+        background: var(--c-surface-2);
+    }
+
+        .detail-header h2 {
+            font-family: var(--font-head);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+            .detail-header h2 svg {
+                width: 24px;
+                height: 24px;
+                color: var(--c-accent);
+            }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        border: 1px solid var(--c-border);
+        color: var(--c-text-2);
+        font-family: var(--font-body);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 8px 18px;
+        border-radius: 50px;
+        text-decoration: none;
+        transition: var(--transition);
+        backdrop-filter: blur(2px);
+    }
+
+        .btn-back:hover {
+            background: rgba(255,255,255,0.03);
+            border-color: var(--c-accent);
+            color: var(--c-accent);
+            transform: translateY(-1px);
+        }
+
+    /* --- PROFILE & INFO GRID (2 columns) --- */
+    .profile-section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2rem;
+        padding: 2rem;
+    }
+
+    .profile-avatar {
+        flex: 0 0 180px;
+        text-align: center;
+    }
+
+    .detail-avatar {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--c-border);
+        background: var(--c-surface-3);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        transition: var(--transition);
+    }
+
+    .avatar-fallback-large {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #1a1e2a, #0d0f14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-head);
+        font-size: 64px;
+        font-weight: 800;
+        color: var(--c-accent);
+        border: 2px solid var(--c-border);
+        margin: 0 auto;
+    }
+
+    .info-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .info-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .info-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--c-text-3);
+    }
+
+    .info-value {
+        background: var(--c-surface-2);
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius-md);
+        padding: 12px 16px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--c-text-1);
+        word-break: break-word;
+        line-height: 1.4;
+        transition: var(--transition);
+    }
+
+        .info-value.address-value {
+            white-space: pre-wrap;
+            min-height: 80px;
+        }
+
+    /* gender badge inside details */
+    .gender-badge-detail {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 4px 14px;
+        border-radius: 50px;
+        width: fit-content;
+    }
+
+        .gender-badge-detail.male {
+            background: rgba(59,130,246,0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(59,130,246,0.25);
+        }
+
+        .gender-badge-detail.female {
+            background: rgba(244,114,182,0.12);
+            color: #f472b6;
+            border: 1px solid rgba(244,114,182,0.25);
+        }
+
+        .gender-badge-detail.other {
+            background: rgba(251,191,36,0.1);
+            color: #fbbf24;
+            border: 1px solid rgba(251,191,36,0.25);
+        }
+
+        .gender-badge-detail svg {
+            width: 12px;
+            height: 12px;
+        }
+
+    .age-text {
+        font-size: 12px;
+        color: var(--c-success);
+        margin-left: 8px;
+    }
+
+    /* --- SALARY SECTION (table card) --- */
+    .salary-section {
+        padding: 0 2rem 2rem 2rem;
+    }
+
+    .salary-header {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--c-border);
+        padding-bottom: 0.75rem;
+    }
+
+        .salary-header h4 {
+            font-family: var(--font-head);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--c-text-1);
+            letter-spacing: -0.01em;
+            margin: 0;
+        }
+
+    .salary-badge {
+        font-size: 11px;
+        background: var(--c-surface-2);
+        padding: 4px 10px;
+        border-radius: 40px;
+        color: var(--c-text-3);
+    }
+
+    .salary-table-wrapper {
+        overflow-x: auto;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--c-border);
+        background: var(--c-surface);
+    }
+
+    .salary-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+        .salary-table thead tr {
+            background: var(--c-surface-2);
+            border-bottom: 1px solid var(--c-border);
+        }
+
+        .salary-table thead th {
+            padding: 14px 16px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--c-text-3);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .salary-table tbody tr {
+            border-bottom: 1px solid var(--c-border);
+            transition: background 0.15s ease;
+        }
+
+            .salary-table tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            .salary-table tbody tr:hover {
+                background: var(--c-surface-2);
+            }
+
+        .salary-table tbody td {
+            padding: 14px 16px;
+            color: var(--c-text-2);
+            font-weight: 500;
+        }
+
+            .salary-table tbody td:first-child,
+            .salary-table thead th:first-child {
+                padding-left: 20px;
+            }
+
+            .salary-table tbody td:last-child,
+            .salary-table thead th:last-child {
+                padding-right: 20px;
+            }
+
+    .currency {
+        font-family: monospace;
+        letter-spacing: 0.3px;
+        color: var(--c-text-1);
+        font-weight: 500;
+    }
+
+    /* empty state inside salary */
+    .empty-salary {
+        padding: 3rem;
+        text-align: center;
+        background: var(--c-surface);
+        border-radius: var(--radius-lg);
+        border: 1px dashed var(--c-border);
+    }
+
+        .empty-salary svg {
+            width: 32px;
+            height: 32px;
+            color: var(--c-text-3);
+            opacity: 0.6;
+            margin-bottom: 12px;
+        }
+
+        .empty-salary p {
+            color: var(--c-text-3);
+            font-size: 13px;
+        }
+
+    /* --- divider / spacers --- */
+    hr {
+        border: none;
+        height: 1px;
+        background: var(--c-border);
+        margin: 0;
+    }
+
+    /* --- responsive touches --- */
+    @@media (max-width: 768px) {
+        .emp-detail-page {
+            padding: 1.5rem 1rem 3rem;
+        }
+
+        .profile-section {
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .profile-avatar {
+            flex: 0 0 auto;
+        }
+
+        .info-grid {
+            width: 100%;
+        }
+
+        .detail-header {
+            padding: 1rem 1.5rem;
+        }
+
+        .salary-section {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-header h2 {
+            font-size: 1.3rem;
+        }
+    }
+</style>
+
+<div class="emp-detail-page">
+    <div class="detail-card">
+        <!-- Header with Back button -->
+        <div class="detail-header">
+            <h2>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                    <path d="M12 3v8" />
+                </svg>
+                Employee Details
+            </h2>
+            <a asp-action="Index" class="btn-back">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 12L6 8l4-4" />
+                </svg>
+                Back to Directory
+            </a>
+        </div>
+
+        <!-- Profile + Details (photo + all fields) -->
+        <div class="profile-section">
+            <!-- Photo column with fallback -->
+            <div class="profile-avatar">
+                @if (!string.IsNullOrEmpty(Model.PhotoPath))
+                {
+                    <img src="@Model.PhotoPath"
+                         class="detail-avatar"
+                         alt="@Model.FirstName @Model.LastName"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                    <div class="avatar-fallback-large" style="display: none;">
+                        @((Model.FirstName?.Length > 0 ? Model.FirstName[0].ToString() : "") +
+                           (Model.LastName?.Length > 0 ? Model.LastName[0].ToString() : ""))
+                    </div>
+                }
+                else
+                {
+                    <div class="avatar-fallback-large">
+                        @((Model.FirstName?.Length > 0 ? Model.FirstName[0].ToString() : "") +
+                           (Model.LastName?.Length > 0 ? Model.LastName[0].ToString() : ""))
+                    </div>
+                }
+            </div>
+
+            <!-- Info grid: FirstName, LastName, Gender, DOB, Address -->
+            <div class="info-grid">
+                <div class="info-field">
+                    <div class="info-label">First Name</div>
+                    <div class="info-value">@Model.FirstName</div>
+                </div>
+                <div class="info-field">
+                    <div class="info-label">Last Name</div>
+                    <div class="info-value">@Model.LastName</div>
+                </div>
+                <div class="info-field">
+                    <div class="info-label">Gender</div>
+                    <div class="info-value">
+                        @{
+                            var genderClass = Model.Gender?.ToLower() switch
+                            {
+                                "female" => "female",
+                                "other" => "other",
+                                _ => "male"
+                            };
+                        }
+                        <span class="gender-badge-detail @genderClass">
+                            @if (genderClass == "male")
+                            {
+                                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <circle cx="4.5" cy="7.5" r="3" />
+                                    <path d="M7 5l3-3M10 2H7.5M10 2v2.5" />
+                                </svg>
+                            }
+                            else if (genderClass == "female")
+                            {
+                                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <circle cx="6" cy="5" r="3.5" />
+                                    <path d="M6 8.5v3M4 10h4" />
+                                </svg>
+                            }
+                            else
+                            {
+                                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <circle cx="6" cy="6" r="4" />
+                                </svg>
+                            }
+                            @Model.Gender
+                        </span>
+                    </div>
+                </div>
+                <div class="info-field">
+                    <div class="info-label">Date of Birth</div>
+                    <div class="info-value">
+                        @Model.DateOfBirth.ToString("dd MMM yyyy")
+                        @{
+                            var age = DateTime.Today.Year - Model.DateOfBirth.Year -
+                                      (DateTime.Today < Model.DateOfBirth.AddYears(DateTime.Today.Year - Model.DateOfBirth.Year) ? 1 : 0);
+                        }
+                        <span class="age-text">(Age @age)</span>
+                    </div>
+                </div>
+                <div class="info-field">
+                    <div class="info-label">Address</div>
+                    <div class="info-value address-value">@Model.Address</div>
+                </div>
+            </div>
+        </div>
+
+        <hr />
+
+        <!-- Salary History Section (exactly as original, with modern styling) -->
+        <div class="salary-section">
+            <div class="salary-header">
+                <h4>Salary History</h4>
+                <span class="salary-badge">compensation records</span>
+            </div>
+
+            @if (Model.SalaryDetails != null && Model.SalaryDetails.Any())
+            {
+                <div class="salary-table-wrapper">
+                    <table class="salary-table">
+                        <thead>
+                            <tr>
+                                <th>From Date</th>
+                                <th>To Date</th>
+                                <th>Basic</th>
+                                <th>HRA (10%)</th>
+                                <th>Travel (5%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.SalaryDetails.OrderByDescending(x => x.FromDate))
+                            {
+                                <tr>
+                                    <td>@item.FromDate.ToShortDateString()</td>
+                                    <td>@item.ToDate.ToShortDateString()</td>
+                                    <td class="currency">₹ @item.Basic.ToString("N2")</td>
+                                    <td class="currency">₹ @item.HRA.ToString("N2")</td>
+                                    <td class="currency">₹ @item.Travel.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-salary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                    </svg>
+                    <p>No salary history available for this employee.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

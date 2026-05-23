@@ -1,0 +1,22 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+
+# Build results
+Debug/
+Release/
+
+# ASP.NET temporary files
+wwwroot/uploads/
+
+# Rider / VS Code
+.vscode/
+.idea/
+
+# Logs
+*.log

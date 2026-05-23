@@ -1,0 +1,1055 @@
+﻿@model EmployeeManagement.Models.EmployeeViewModel
+
+@{
+    ViewData["Title"] = Model.EmployeeId == 0 ? "Add Employee" : "Edit Employee";
+    bool isEdit = Model.EmployeeId != 0;
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap');
+
+    :root {
+        --c-bg: #0d0f14;
+        --c-surface: #13161e;
+        --c-surface-2: #1a1e2a;
+        --c-surface-3: #1f2435;
+        --c-border: rgba(255,255,255,0.07);
+        --c-border-active: rgba(99,190,255,0.4);
+        --c-accent: #3b82f6;
+        --c-accent-glow: rgba(59,130,246,0.18);
+        --c-accent-2: #06d6a0;
+        --c-text-1: #f0f2f8;
+        --c-text-2: #8b92a8;
+        --c-text-3: #555e78;
+        --c-danger: #f87171;
+        --c-danger-bg: rgba(248,113,113,0.1);
+        --c-success: #06d6a0;
+        --c-success-bg: rgba(6,214,160,0.1);
+        --c-warning: #fbbf24;
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 18px;
+        --radius-xl: 24px;
+        --shadow-soft: 0 4px 24px rgba(0,0,0,0.35);
+        --shadow-accent: 0 0 0 3px rgba(59,130,246,0.25);
+        --transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
+        --font-head: 'Syne', sans-serif;
+        --font-body: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background: var(--c-bg);
+        color: var(--c-text-1);
+        font-family: var(--font-body);
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    /* ── PAGE WRAPPER ── */
+    .emp-page {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 5rem;
+        animation: fadeSlideUp 0.55s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @@keyframes fadeSlideUp {
+        from { opacity: 0; transform: translateY(28px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── TOP NAV BAR ── */
+    .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2.5rem;
+    }
+
+    .top-bar .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: var(--font-body);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--c-text-2);
+        text-decoration: none;
+        background: var(--c-surface-2);
+        border: 1px solid var(--c-border);
+        border-radius: 50px;
+        padding: 7px 16px;
+        transition: var(--transition);
+    }
+    .top-bar .back-btn:hover {
+        color: var(--c-text-1);
+        border-color: rgba(255,255,255,0.15);
+        background: var(--c-surface-3);
+    }
+    .top-bar .back-btn svg { width: 14px; height: 14px; }
+
+    .page-badge {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--c-accent);
+        background: var(--c-accent-glow);
+        border: 1px solid rgba(59,130,246,0.25);
+        border-radius: 50px;
+        padding: 5px 14px;
+    }
+
+    /* ── PAGE TITLE ── */
+    .page-heading {
+        margin-bottom: 2.5rem;
+    }
+    .page-heading h1 {
+        font-family: var(--font-head);
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        font-weight: 800;
+        line-height: 1.1;
+        color: var(--c-text-1);
+        letter-spacing: -0.03em;
+    }
+    .page-heading h1 span {
+        background: linear-gradient(135deg, #3b82f6 0%, #06d6a0 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .page-heading p {
+        margin-top: 0.5rem;
+        font-size: 14px;
+        color: var(--c-text-2);
+        font-weight: 300;
+    }
+
+    /* ── ALERTS ── */
+    .alert-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px 18px;
+        border-radius: var(--radius-md);
+        font-size: 13.5px;
+        margin-bottom: 1.5rem;
+        animation: fadeSlideUp 0.3s ease both;
+    }
+    .alert-box.danger { background: var(--c-danger-bg); border: 1px solid rgba(248,113,113,0.25); color: var(--c-danger); }
+    .alert-box.success { background: var(--c-success-bg); border: 1px solid rgba(6,214,160,0.25); color: var(--c-success); }
+    .alert-box svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    /* ── CARD SECTION ── */
+    .section-card {
+        background: var(--c-surface);
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        margin-bottom: 1.25rem;
+        position: relative;
+        overflow: hidden;
+        transition: border-color 0.3s ease;
+    }
+    .section-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(135deg, rgba(59,130,246,0.04) 0%, transparent 60%);
+        pointer-events: none;
+    }
+
+    .section-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-head);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--c-text-3);
+        margin-bottom: 1.5rem;
+    }
+    .section-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--c-border);
+    }
+    .section-label .icon-wrap {
+        width: 28px; height: 28px;
+        background: var(--c-surface-2);
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius-sm);
+        display: flex; align-items: center; justify-content: center;
+    }
+    .section-label .icon-wrap svg { width: 13px; height: 13px; color: var(--c-accent); }
+
+    /* ── FORM GRID ── */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+    }
+    .form-grid .span-2 { grid-column: 1 / -1; }
+
+    @@media (max-width: 640px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .form-grid .span-2 { grid-column: 1; }
+    }
+
+    /* ── FIELD ── */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    .field label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        color: var(--c-text-2);
+        text-transform: uppercase;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+        background: var(--c-surface-2);
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius-md);
+        color: var(--c-text-1);
+        font-family: var(--font-body);
+        font-size: 14px;
+        font-weight: 400;
+        padding: 11px 14px;
+        transition: var(--transition);
+        outline: none;
+        width: 100%;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+    .field input:hover,
+    .field select:hover,
+    .field textarea:hover {
+        border-color: rgba(255,255,255,0.15);
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+        border-color: var(--c-accent);
+        box-shadow: var(--shadow-accent);
+        background: var(--c-surface-3);
+    }
+    .field input::placeholder,
+    .field textarea::placeholder { color: var(--c-text-3); }
+    .field textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+    .field select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b92a8' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 38px;
+        cursor: pointer;
+    }
+    .field select option { background: #1a1e2a; color: var(--c-text-1); }
+
+    .field .val-error {
+        font-size: 11.5px;
+        color: var(--c-danger);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .field .val-error::before {
+        content: '';
+        display: inline-block;
+        width: 4px; height: 4px;
+        border-radius: 50%;
+        background: var(--c-danger);
+        flex-shrink: 0;
+    }
+
+    /* ── FILE UPLOAD ── */
+    .file-upload-wrap {
+        position: relative;
+    }
+    .file-upload-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--c-surface-2);
+        border: 1.5px dashed var(--c-border);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: var(--transition);
+        text-align: center;
+    }
+    .file-upload-label:hover {
+        border-color: var(--c-accent);
+        background: var(--c-surface-3);
+    }
+    .file-upload-label .upload-icon {
+        width: 40px; height: 40px;
+        background: var(--c-accent-glow);
+        border: 1px solid rgba(59,130,246,0.2);
+        border-radius: var(--radius-md);
+        display: flex; align-items: center; justify-content: center;
+    }
+    .file-upload-label .upload-icon svg { width: 20px; height: 20px; color: var(--c-accent); }
+    .file-upload-label span.primary-text {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--c-text-1);
+    }
+    .file-upload-label span.sub-text {
+        font-size: 11.5px;
+        color: var(--c-text-3);
+    }
+    .file-upload-label input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+    }
+
+    .photo-preview-wrap {
+        display: none;
+        position: relative;
+        margin-top: 12px;
+    }
+    .photo-preview-wrap.visible { display: block; }
+    .photo-preview-wrap img {
+        width: 100%;
+        max-height: 180px;
+        object-fit: cover;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--c-border);
+    }
+    .photo-preview-wrap .remove-photo {
+        position: absolute;
+        top: 8px; right: 8px;
+        background: rgba(0,0,0,0.7);
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 50%;
+        width: 28px; height: 28px;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    .photo-preview-wrap .remove-photo:hover { background: rgba(248,113,113,0.5); }
+    .photo-preview-wrap .remove-photo svg { width: 13px; height: 13px; color: white; }
+
+    /* existing photo */
+    .current-photo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--c-surface-2);
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius-md);
+        padding: 10px 14px;
+        margin-bottom: 10px;
+    }
+    .current-photo img {
+        width: 44px; height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--c-border);
+    }
+    .current-photo .meta { flex: 1; }
+    .current-photo .meta p { font-size: 12px; color: var(--c-text-2); }
+    .current-photo .meta span { font-size: 11px; color: var(--c-text-3); }
+
+    /* ── SALARY TABLE ── */
+    .salary-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+    }
+    .salary-header h3 {
+        font-family: var(--font-head);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--c-text-1);
+    }
+    .btn-add-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--c-accent-glow);
+        border: 1px solid rgba(59,130,246,0.3);
+        color: var(--c-accent);
+        font-family: var(--font-body);
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 7px 16px;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    .btn-add-row:hover {
+        background: rgba(59,130,246,0.25);
+        border-color: rgba(59,130,246,0.5);
+        transform: translateY(-1px);
+    }
+    .btn-add-row svg { width: 14px; height: 14px; }
+
+    .salary-table-wrap {
+        overflow-x: auto;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--c-border);
+    }
+
+    table.salary-tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 640px;
+    }
+    table.salary-tbl thead tr {
+        background: var(--c-surface-2);
+        border-bottom: 1px solid var(--c-border);
+    }
+    table.salary-tbl thead th {
+        padding: 11px 14px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--c-text-3);
+        text-align: left;
+        white-space: nowrap;
+    }
+    table.salary-tbl tbody tr {
+        border-bottom: 1px solid var(--c-border);
+        transition: background 0.15s ease;
+    }
+    table.salary-tbl tbody tr:last-child { border-bottom: none; }
+    table.salary-tbl tbody tr:hover { background: var(--c-surface-2); }
+    table.salary-tbl tbody td { padding: 10px 10px; vertical-align: middle; }
+
+    table.salary-tbl td input[type="date"],
+    table.salary-tbl td input[type="number"] {
+        background: var(--c-surface-3);
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius-sm);
+        color: var(--c-text-1);
+        font-family: var(--font-body);
+        font-size: 13px;
+        padding: 8px 10px;
+        width: 100%;
+        outline: none;
+        transition: var(--transition);
+        -webkit-appearance: none;
+        appearance: none;
+        min-width: 110px;
+    }
+    table.salary-tbl td input:focus {
+        border-color: var(--c-accent);
+        box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+    }
+    table.salary-tbl td input[readonly] {
+        color: var(--c-text-3);
+        cursor: default;
+    }
+
+    .total-pill {
+        display: inline-flex;
+        align-items: center;
+        background: var(--c-success-bg);
+        border: 1px solid rgba(6,214,160,0.2);
+        border-radius: 50px;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--c-success);
+        white-space: nowrap;
+    }
+
+    .btn-remove-row {
+        background: rgba(248,113,113,0.08);
+        border: 1px solid rgba(248,113,113,0.2);
+        color: var(--c-danger);
+        border-radius: var(--radius-sm);
+        width: 30px; height: 30px;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer;
+        transition: var(--transition);
+        flex-shrink: 0;
+    }
+    .btn-remove-row:hover {
+        background: rgba(248,113,113,0.18);
+        border-color: rgba(248,113,113,0.4);
+        transform: scale(1.08);
+    }
+    .btn-remove-row svg { width: 13px; height: 13px; }
+
+    .salary-empty {
+        padding: 2.5rem;
+        text-align: center;
+        color: var(--c-text-3);
+        font-size: 13px;
+    }
+    .salary-empty svg { width: 32px; height: 32px; display: block; margin: 0 auto 8px; opacity: 0.4; }
+
+    /* row entry animation */
+    @@keyframes rowIn {
+        from { opacity: 0; transform: translateX(-10px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+    .row-animate { animation: rowIn 0.25s ease both; }
+
+    /* ── FOOTER ACTIONS ── */
+    .form-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-cancel {
+        background: transparent;
+        border: 1px solid var(--c-border);
+        color: var(--c-text-2);
+        font-family: var(--font-body);
+        font-size: 13.5px;
+        font-weight: 500;
+        padding: 10px 22px;
+        border-radius: 50px;
+        text-decoration: none;
+        transition: var(--transition);
+        display: inline-flex; align-items: center;
+    }
+    .btn-cancel:hover {
+        border-color: rgba(255,255,255,0.2);
+        color: var(--c-text-1);
+    }
+
+    .btn-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--c-accent);
+        border: none;
+        color: #fff;
+        font-family: var(--font-body);
+        font-size: 13.5px;
+        font-weight: 600;
+        padding: 11px 28px;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+    .btn-submit::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(255,255,255,0);
+        transition: background 0.2s ease;
+    }
+    .btn-submit:hover { background: #2563eb; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(59,130,246,0.35); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit svg { width: 15px; height: 15px; }
+    .btn-submit .spinner {
+        display: none;
+        width: 14px; height: 14px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+    }
+    @@keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── PROGRESS DOTS ── */
+    .step-dots {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 2rem;
+    }
+    .step-dot {
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: var(--c-surface-3);
+        border: 1px solid var(--c-border);
+        transition: var(--transition);
+    }
+    .step-dot.active { background: var(--c-accent); border-color: var(--c-accent); width: 22px; border-radius: 50px; }
+    .step-dot.done { background: var(--c-success); border-color: var(--c-success); }
+
+    /* ── RESPONSIVE ── */
+    @@media (max-width: 768px) {
+        .emp-page { padding: 1.5rem 1rem 4rem; }
+        .section-card { padding: 1.5rem; }
+        .form-footer { justify-content: stretch; }
+        .form-footer .btn-cancel,
+        .form-footer .btn-submit { flex: 1; justify-content: center; }
+    }
+
+    /* ── date input color fix ── */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        filter: invert(0.6);
+        cursor: pointer;
+    }
+
+    /* color scheme for inputs */
+    input[type="date"],
+    input[type="number"] {
+        color-scheme: dark;
+    }
+</style>
+
+<div class="emp-page">
+
+    <!-- Top bar -->
+    <div class="top-bar">
+        <a asp-action="Index" class="back-btn">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 3L5 8l5 5"/>
+            </svg>
+            All Employees
+        </a>
+        <span class="page-badge">@(isEdit ? "Editing Record" : "New Record")</span>
+    </div>
+
+    <!-- Heading -->
+    <div class="page-heading">
+        <h1>@(isEdit ? "Edit <span>Employee</span>" : "Add <span>Employee</span>")</h1>
+        <p>@(isEdit ? "Update the details below and save your changes." : "Fill in the details to register a new team member.")</p>
+    </div>
+
+    <!-- Step dots -->
+    <div class="step-dots" id="stepDots">
+        <div class="step-dot active" data-step="0"></div>
+        <div class="step-dot" data-step="1"></div>
+        <div class="step-dot" data-step="2"></div>
+    </div>
+
+    <!-- Alerts -->
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert-box danger">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11h.01"/>
+            </svg>
+            @ViewBag.Error
+        </div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert-box success">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="8" r="7"/><path d="M5 8l2 2 4-4"/>
+            </svg>
+            @TempData["Success"]
+        </div>
+    }
+
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" enctype="multipart/form-data" id="empForm" novalidate>
+
+        @Html.HiddenFor(m => m.EmployeeId)
+
+        <!-- ── SECTION 1: Personal Info ── -->
+        <div class="section-card">
+            <div class="section-label">
+                <span class="icon-wrap">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="8" cy="5" r="3"/><path d="M2 14c0-3 2.5-5 6-5s6 2 6 5"/>
+                    </svg>
+                </span>
+                Personal Information
+            </div>
+
+            <div class="form-grid">
+                <!-- First Name -->
+                <div class="field">
+                    <label asp-for="FirstName">First Name</label>
+                    <input asp-for="FirstName" placeholder="e.g. Arjun" autocomplete="given-name" />
+                    <span asp-validation-for="FirstName" class="val-error"></span>
+                </div>
+
+                <!-- Last Name -->
+                <div class="field">
+                    <label asp-for="LastName">Last Name</label>
+                    <input asp-for="LastName" placeholder="e.g. Sharma" autocomplete="family-name" />
+                    <span asp-validation-for="LastName" class="val-error"></span>
+                </div>
+
+                <!-- Gender -->
+                <div class="field">
+                    <label asp-for="Gender">Gender</label>
+                    <select asp-for="Gender" asp-items="Model.GenderList">
+                        <option value="">Select gender…</option>
+                    </select>
+                    <span asp-validation-for="Gender" class="val-error"></span>
+                </div>
+
+                <!-- Date of Birth -->
+                <div class="field">
+                    <label asp-for="DateOfBirth">Date of Birth</label>
+                    <input asp-for="DateOfBirth"
+                           type="date"
+                           value="@(Model.DateOfBirth.HasValue ? Model.DateOfBirth.Value.ToString("yyyy-MM-dd") : "")"
+                           max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="DateOfBirth" class="val-error"></span>
+                </div>
+
+                <!-- Address -->
+                <div class="field span-2">
+                    <label asp-for="Address">Address</label>
+                    <textarea asp-for="Address" placeholder="Street, City, State, PIN…" rows="3"></textarea>
+                    <span asp-validation-for="Address" class="val-error"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SECTION 2: Photo Upload ── -->
+        <div class="section-card">
+            <div class="section-label">
+                <span class="icon-wrap">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="1" y="3" width="14" height="10" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="12.5" cy="5.5" r="0.75" fill="currentColor"/>
+                    </svg>
+                </span>
+                Profile Photo
+            </div>
+
+            @if (isEdit && !string.IsNullOrEmpty(Model.PhotoPath))
+            {
+                <div class="current-photo">
+                    <img src="@Model.PhotoPath" alt="Current photo" />
+                    <div class="meta">
+                        <p>Current photo</p>
+                        <span>Upload a new file to replace it</span>
+                    </div>
+                </div>
+            }
+
+            <div class="file-upload-wrap">
+                <label class="file-upload-label" for="PhotoFile">
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 13V7M7 10l3-3 3 3"/><rect x="2" y="14" width="16" height="4" rx="2"/>
+                        </svg>
+                    </div>
+                    <span class="primary-text">Click or drag to upload photo</span>
+                    <span class="sub-text">PNG, JPG, WEBP · Max 5 MB</span>
+                    <input type="file" id="PhotoFile" name="PhotoFile" accept="image/*" onchange="handlePhotoUpload(event)" />
+                </label>
+            </div>
+
+            <div class="photo-preview-wrap" id="photoPreviewWrap">
+                <img id="photoPreview" src="" alt="Preview" />
+                <button type="button" class="remove-photo" onclick="removePhoto()" title="Remove">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M4 4l8 8M12 4l-8 8"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- ── SECTION 3: Salary Details ── -->
+        <div class="section-card">
+            <div class="section-label">
+                <span class="icon-wrap">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="1" y="3" width="14" height="10" rx="1.5"/><path d="M5 8h6M8 5v6"/>
+                    </svg>
+                </span>
+                Salary Breakdown
+            </div>
+
+            <div class="salary-header">
+                <h3 id="rowCountLabel">0 entries</h3>
+                <button type="button" class="btn-add-row" onclick="addSalaryRow()">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3v10M3 8h10"/>
+                    </svg>
+                    Add Period
+                </button>
+            </div>
+
+            <div class="salary-table-wrap">
+                <table class="salary-tbl" id="salaryTable">
+                    <thead>
+                        <tr>
+                            <th>From Date</th>
+                            <th>To Date</th>
+                            <th>Basic (₹)</th>
+                            <th>HRA (10%)</th>
+                            <th>Travel (5%)</th>
+                            <th>Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="salaryBody">
+                        @if (Model.SalaryDetails != null && Model.SalaryDetails.Any())
+                        {
+                            @for (int i = 0; i < Model.SalaryDetails.Count; i++)
+                            {
+                                var s = Model.SalaryDetails[i];
+                                <tr class="row-animate" data-index="@i">
+                                    <td>
+                                        <input type="date" name="SalaryDetails[@i].FromDate" value="@s.FromDate.ToString("yyyy-MM-dd")" />
+                                        <input type="hidden" name="SalaryDetails[@i].SalaryId" value="@s.SalaryId" />
+                                    </td>
+                                    <td><input type="date" name="SalaryDetails[@i].ToDate" value="@s.ToDate.ToString("yyyy-MM-dd")" /></td>
+                                    <td><input type="number" step="0.01" name="SalaryDetails[@i].Basic" value="@s.Basic" class="basicInput" oninput="recalcRow(this)" /></td>
+                                    <td><input type="number" name="SalaryDetails[@i].HRA" value="@s.HRA" class="hraInput" readonly /></td>
+                                    <td><input type="number" name="SalaryDetails[@i].Travel" value="@s.Travel" class="travelInput" readonly /></td>
+                                    <td><span class="total-pill" id="total_@i">₹@((s.Basic + s.HRA + s.Travel).ToString("N0"))</span></td>
+                                    <td>
+                                        <button type="button" class="btn-remove-row" onclick="removeSalaryRow(this)" title="Remove">
+                                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                                <path d="M3 8h10"/>
+                                            </svg>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+
+                <div class="salary-empty" id="salaryEmpty" style="display: none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+                    </svg>
+                    No salary periods added yet. Click <strong>Add Period</strong> to begin.
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="form-footer">
+            <a asp-action="Index" class="btn-cancel">Cancel</a>
+            <button type="submit" class="btn-submit" id="submitBtn">
+                <div class="spinner" id="submitSpinner"></div>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="submitIcon">
+                    <path d="M2 8h12M9 4l4 4-4 4"/>
+                </svg>
+                @(isEdit ? "Save Changes" : "Create Employee")
+            </button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    /* ─── State ─── */
+    let rowIndex = document.querySelectorAll('#salaryBody tr').length;
+
+    /* ─── Init ─── */
+    document.addEventListener('DOMContentLoaded', () => {
+        updateRowCount();
+        checkEmpty();
+        updateStepDots();
+        reindexRows();
+    });
+
+    /* ─── Salary row add ─── */
+    function addSalaryRow() {
+        const tbody = document.getElementById('salaryBody');
+        const tr = document.createElement('tr');
+        tr.classList.add('row-animate');
+        tr.dataset.index = rowIndex;
+        tr.innerHTML = `
+            <td>
+                <input type="date" name="SalaryDetails[${rowIndex}].FromDate" />
+                <input type="hidden" name="SalaryDetails[${rowIndex}].SalaryId" value="0" />
+            </td>
+            <td><input type="date" name="SalaryDetails[${rowIndex}].ToDate" /></td>
+            <td><input type="number" step="0.01" name="SalaryDetails[${rowIndex}].Basic"
+                placeholder="0.00" class="basicInput" oninput="recalcRow(this)" /></td>
+            <td><input type="number" name="SalaryDetails[${rowIndex}].HRA"
+                value="0" class="hraInput" readonly /></td>
+            <td><input type="number" name="SalaryDetails[${rowIndex}].Travel"
+                value="0" class="travelInput" readonly /></td>
+            <td><span class="total-pill" id="total_${rowIndex}">₹0</span></td>
+            <td>
+                <button type="button" class="btn-remove-row" onclick="removeSalaryRow(this)" title="Remove">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M3 8h10"/>
+                    </svg>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+        rowIndex++;
+        checkEmpty();
+        updateRowCount();
+        updateStepDots();
+        tr.querySelector('input[type="date"]').focus();
+    }
+
+    /* ─── Remove row ─── */
+    function removeSalaryRow(btn) {
+        const tr = btn.closest('tr');
+        tr.style.opacity = '0';
+        tr.style.transform = 'translateX(20px)';
+        tr.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+        setTimeout(() => {
+            tr.remove();
+            reindexRows();
+            checkEmpty();
+            updateRowCount();
+        }, 200);
+    }
+
+    /* ─── Recalculate ─── */
+    function recalcRow(input) {
+        const tr = input.closest('tr');
+        const basic = parseFloat(input.value) || 0;
+        const hra = basic * 0.10;
+        const travel = basic * 0.05;
+        const total = basic + hra + travel;
+        tr.querySelector('.hraInput').value = hra.toFixed(2);
+        tr.querySelector('.travelInput').value = travel.toFixed(2);
+        const idx = tr.dataset.index;
+        const pill = tr.querySelector('.total-pill');
+        if (pill) pill.textContent = '₹' + Math.round(total).toLocaleString('en-IN');
+    }
+
+    /* ─── Reindex after removal ─── */
+    function reindexRows() {
+        const rows = document.querySelectorAll('#salaryBody tr');
+        rows.forEach((tr, i) => {
+            tr.dataset.index = i;
+            tr.querySelectorAll('input, span[id^="total_"]').forEach(el => {
+                if (el.name)  el.name  = el.name.replace(/SalaryDetails\[\d+\]/, `SalaryDetails[${i}]`);
+                if (el.id && el.id.startsWith('total_')) el.id = `total_${i}`;
+            });
+        });
+    }
+
+    /* ─── Empty state ─── */
+    function checkEmpty() {
+        const rows = document.querySelectorAll('#salaryBody tr');
+        const empty = document.getElementById('salaryEmpty');
+        empty.style.display = rows.length === 0 ? 'block' : 'none';
+    }
+
+    /* ─── Row count ─── */
+    function updateRowCount() {
+        const count = document.querySelectorAll('#salaryBody tr').length;
+        document.getElementById('rowCountLabel').textContent =
+            count === 0 ? 'No entries' : count + (count === 1 ? ' entry' : ' entries');
+    }
+
+    /* ─── Step dots (visual progress) ─── */
+    function updateStepDots() {
+        const fn = document.querySelector('input[name="FirstName"]').value.trim();
+        const gn = document.querySelector('select[name="Gender"]').value;
+        const rows = document.querySelectorAll('#salaryBody tr').length;
+        const dots = document.querySelectorAll('.step-dot');
+        if (fn && gn) { dots[0].classList.replace('active','done'); dots[1].classList.add('active'); }
+        else { dots[0].classList.add('active'); }
+        if (rows > 0) { dots[1].classList.replace('active','done'); dots[2].classList.add('active'); }
+    }
+
+    document.getElementById('empForm').addEventListener('input', updateStepDots);
+
+    /* ─── Photo preview ─── */
+    function handlePhotoUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            document.getElementById('photoPreview').src = ev.target.result;
+            document.getElementById('photoPreviewWrap').classList.add('visible');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removePhoto() {
+        document.getElementById('PhotoFile').value = '';
+        document.getElementById('photoPreviewWrap').classList.remove('visible');
+    }
+
+    /* ─── Client-side pre-submit validation ─── */
+    document.getElementById('empForm').addEventListener('submit', function (e) {
+
+        // 1. Validate salary rows: all date + basic fields must be filled
+        const rows = document.querySelectorAll('#salaryBody tr');
+        for (const row of rows) {
+            const fromDate = row.querySelector('input[type="date"]:first-of-type');
+            const toDate   = row.querySelectorAll('input[type="date"]')[1];
+            const basic    = row.querySelector('.basicInput');
+
+            if (!fromDate?.value || !toDate?.value || !basic?.value || parseFloat(basic.value) <= 0) {
+                e.preventDefault();
+                showFormError('Each salary row must have From Date, To Date, and a Basic amount greater than 0.');
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                (fromDate?.value ? (toDate?.value ? basic : toDate) : fromDate)?.focus();
+                return;
+            }
+
+            // 2. Guard against dates before SQL Server minimum (1753-01-01)
+            const minSqlDate = new Date('1753-01-01');
+            if (new Date(fromDate.value) < minSqlDate || new Date(toDate.value) < minSqlDate) {
+                e.preventDefault();
+                showFormError('Salary dates must be on or after 01/01/1753.');
+                return;
+            }
+
+            // 3. FromDate must be before ToDate
+            if (new Date(fromDate.value) >= new Date(toDate.value)) {
+                e.preventDefault();
+                showFormError('From Date must be earlier than To Date in every salary row.');
+                fromDate.focus();
+                return;
+            }
+        }
+
+        // 4. DateOfBirth guard
+        const dob = document.querySelector('input[name="DateOfBirth"]');
+        if (dob && dob.value) {
+            const dobDate = new Date(dob.value);
+            if (dobDate < new Date('1753-01-01')) {
+                e.preventDefault();
+                showFormError('Date of Birth must be on or after 01/01/1753.');
+                dob.focus();
+                return;
+            }
+        }
+
+        // All good — show spinner
+        document.getElementById('submitSpinner').style.display = 'block';
+        document.getElementById('submitIcon').style.display   = 'none';
+        document.getElementById('submitBtn').disabled = true;
+    });
+
+    function showFormError(msg) {
+        // Remove any existing inline error banner
+        const old = document.getElementById('jsErrorBanner');
+        if (old) old.remove();
+
+        const banner = document.createElement('div');
+        banner.id = 'jsErrorBanner';
+        banner.className = 'alert-box danger';
+        banner.innerHTML = `
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11h.01"/>
+            </svg>
+            ${msg}`;
+        // Insert before the first section-card
+        const form = document.getElementById('empForm');
+        form.insertBefore(banner, form.firstElementChild);
+        banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+</script>
+}
